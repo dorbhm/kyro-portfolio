@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13 13:40",
+  "updated": "2026-12-13 18:50",
   "works": [
     {
       "id": "dor-ai-campaign-20s-final",
@@ -166,6 +166,25 @@
       "preview": "media/kyro-brand-film-30s-final/preview.mp4",
       "poster": "media/kyro-brand-film-30s-final/poster.jpg",
       "poster_sm": "media/kyro-brand-film-30s-final/poster-sm.jpg"
+    },
+    {
+      "id": "kyro-site-reel-25s-final",
+      "title": "KYRO, בלי יום צילום",
+      "type": "motion",
+      "did": "טיפוגרפיה בתנועה, לכידת אתר, עריכה ועיצוב סאונד.",
+      "concept": false,
+      "own": true,
+      "order": 5.1,
+      "w": 720,
+      "h": 1280,
+      "bytes": 4759598,
+      "duration": 25.3,
+      "source": "KYRO_SITE_REEL_25s_final.MP4",
+      "source_sha1": "24448fccad69e592e502deb7f3cae7b2bfb23217",
+      "full": "media/kyro-site-reel-25s-final/full.mp4",
+      "preview": "media/kyro-site-reel-25s-final/preview.mp4",
+      "poster": "media/kyro-site-reel-25s-final/poster.jpg",
+      "poster_sm": "media/kyro-site-reel-25s-final/poster-sm.jpg"
     },
     {
       "id": "shein-haul-part-a-motion-final",
