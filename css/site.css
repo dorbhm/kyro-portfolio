@@ -355,3 +355,17 @@ html{overflow-x:clip}
   .grid > .tile:nth-child(7n+1) .tile__title{font-size:1.375rem}
 }
 @media (min-width:1000px){ .grid{gap:18px} }
+
+/* AI stills: a swipe strip on phones, a wall on wide screens */
+.stills{padding:72px 0 80px;max-width:var(--maxw);margin-inline:auto}
+.stills__head{padding-inline:var(--gutter);margin-block-end:22px}
+.stills__sub{margin-block-start:10px;color:var(--stone);font-size:1.0625rem;line-height:1.5}
+.stills__track{list-style:none;margin:0;padding:0 var(--gutter);display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stills__track::-webkit-scrollbar{display:none}
+.still{flex:0 0 72vw;max-width:340px;scroll-snap-align:start;border-radius:14px;overflow:hidden;background:var(--charcoal)}
+.still img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
+@media (min-width:700px){
+  .stills__track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;overflow:visible}
+  .still{max-width:none}
+}
+@media (min-width:1200px){ .stills{padding-block:110px} .stills__track{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px} }
