@@ -164,9 +164,9 @@
       li.className = "card";
       li.innerHTML =
         `<button type="button" class="card__btn" aria-label="${esc(w.title)}${labelOf(w) ? ", " + esc(labelOf(w)) : ""}">` +
-        `<img src="${esc(w.poster)}" alt="" loading="lazy" decoding="async" width="${w.w}" height="${w.h}">` +
-        (w.full ? `<video muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video>` : "") +
-        `<span class="card__shade"></span></button>`;
+        `<span class="card__media"><img src="${esc(w.poster)}" alt="" loading="lazy" decoding="async" width="${w.w}" height="${w.h}">` +
+        (w.full ? `<video muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video>` : "") + `</span>` +
+        `<span class="card__cap"><span class="card__title">${esc(w.title)}</span><span class="card__type">${esc(labelOf(w))}</span></span></button>`;
       track.appendChild(li);
       const c = { li, work: w, btn: $("button", li), video: $("video", li) };
       if (c.video) showWhenPlaying(c.video);
