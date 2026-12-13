@@ -390,7 +390,8 @@
   /* ---------- work: filter + view switch shared by both views ---------- */
   function initWork(works, openWork) {
     const reel = initReel(works, openWork), grid = initGrid(works, openWork), empty = $("#workEmpty");
-    let type = "all", view = "reel";
+    let type = "all", view = "grid";
+    reel.pause(true);
     const count = (t) => works.filter((w) => t === "all" || w.type === t).length;
     $$("#filters .filter").forEach((b) => { if (b.dataset.type !== "all" && !count(b.dataset.type)) b.hidden = true; });
 
@@ -413,12 +414,16 @@
       reel.root.hidden = v !== "reel"; grid.root.hidden = v !== "grid";
       $$("#views .filter").forEach((b) => { const on = b.dataset.view === v; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); });
       reel.pause(v !== "reel");
-      if (v === "reel") reel.refresh();
+      $("#workHint").hidden = v !== "reel";
+      if (v === "reel") { gsap.set("#reelTrack", { clearProps: "all" }); reel.refresh(); }
       ScrollTrigger.refresh(); grid.schedule();
     }
     $$("#filters .filter").forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.type)));
     $$("#views .filter").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
     requestAnimationFrame(() => reel.refresh());
+    // the wall of work arrives in rows, with a beat between tiles
+    if (!reduced) ScrollTrigger.batch("#grid .tile", { start: "top 94%", once: true,
+      onEnter: (els) => gsap.fromTo(els, { y: 46, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.75, stagger: 0.07, ease: "power3.out", clearProps: "transform,opacity" }) });
     if (!reduced) {
       gsap.set("#reelTrack", { opacity: 0, scale: 0.9, rotateX: 8, transformPerspective: 900 });
       gsap.set("#workTitle", { yPercent: 60, opacity: 0 });

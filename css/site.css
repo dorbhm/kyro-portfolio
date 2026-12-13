@@ -324,3 +324,34 @@ html{overflow-x:clip}
 .me__lead{margin-block-start:10px;font-size:clamp(1.75rem,7vw,3.25rem);line-height:1.15;font-weight:700;max-width:20ch}
 .me__text{margin-block-start:16px;font-size:1.125rem;line-height:1.6;max-width:46ch}
 @media (min-width:1000px){ .me{padding-block:120px} .me__text{font-size:1.3125rem} }
+
+/* ---------- one sentence, one line ---------- */
+.ln{display:block}
+.brief__v .ln + .ln,.me__text .ln + .ln{margin-block-start:2px}
+.brief__lead .ln + .ln{color:var(--stone)}
+.hero__sub .ln + .ln{color:var(--stone)}
+
+/* ---------- view switch ---------- */
+.views{margin-block-start:10px;display:flex;gap:22px}
+.views .filter{font-size:1.0625rem}
+
+/* ---------- the grid: a wall of work with a rhythm ---------- */
+.grid{gap:10px 10px;grid-auto-flow:dense}
+.tile__btn{padding:6px 6px 0;background:#18191b;border:1px solid rgba(244,243,239,.13);border-radius:14px;transition:border-color .25s,transform .35s var(--ease-out)}
+.tile__btn:hover{border-color:rgba(244,243,239,.34);transform:translateY(-4px)}
+.tile__media{border-radius:9px}
+.tile__cap{padding:9px 4px 11px}
+.tile__title{font-weight:700;font-size:.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile:hover .tile__title{text-decoration:none}
+.tile__type{font-size:.75rem}
+.tile__len{inset-block-end:8px;inset-inline-end:8px;border-radius:4px}
+.grid > .tile:nth-child(5n+1){grid-column:span 2}                       /* every fifth film takes the full width */
+.grid > .tile:nth-child(5n+1) .tile__title{font-size:1.25rem}
+.grid > .tile:nth-child(5n+1) .tile__type{font-size:.875rem}
+@media (min-width:700px){
+  .grid{gap:14px}
+  .grid > .tile:nth-child(5n+1){grid-column:auto}
+  .grid > .tile:nth-child(7n+1){grid-column:span 2;grid-row:span 2}
+  .grid > .tile:nth-child(7n+1) .tile__title{font-size:1.375rem}
+}
+@media (min-width:1000px){ .grid{gap:18px} }

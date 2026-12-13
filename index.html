@@ -42,7 +42,7 @@
           <div class="hero__shots" id="heroShots"></div>
           <div class="hero__text">
             <h1 class="hero__title" id="heroTitle">Post, Motion<br>והפקות AI<br>לקמפיינים.</h1>
-            <p class="hero__sub" id="heroSub">יחידת ביצוע לסוכנויות פרסום וליוצרי תוכן: מה־Brief ועד ה־Master.</p>
+            <p class="hero__sub" id="heroSub"><span class="ln">יחידת ביצוע לסוכנויות פרסום וליוצרי תוכן.</span><span class="ln">מה־Brief ועד ה־Master.</span></p>
             <div class="hero__meta" id="heroMeta">
               <a class="tlink hero__skip" href="#work">לעבודות</a>
               <a class="tlink hero__skip" href="#contact">קשר</a>
@@ -55,12 +55,12 @@
 
     <!-- 2. What KYRO does, in three lines -->
     <section class="brief" id="about" aria-labelledby="briefTitle">
-      <h2 class="brief__lead" id="briefTitle">שולחים Brief, Storyboard או חומר גלם. מקבלים Masters מוכנים לעלייה.</h2>
+      <h2 class="brief__lead" id="briefTitle"><span class="ln">שולחים Brief, Storyboard או חומר גלם.</span><span class="ln">מקבלים Masters מוכנים לעלייה.</span></h2>
       <ul class="brief__list">
-        <li><span class="brief__k">פרסומות <span dir="ltr">100% AI</span></span><span class="brief__v">מ־Brief ו־Storyboard לספוט גמור. Character ו־Product Consistency לאורך כל השוטים, Compositing, Color Grading ו־Sound Design. בלי יום צילום.</span></li>
-        <li><span class="brief__k">Editing ו־Post</span><span class="brief__v">Offline ו־Online מחומר גלם: Selects, קצב, Color Grading, ניקוי אודיו ו־Mix, כתוביות מסונכרנות למילה.</span></li>
-        <li><span class="brief__k">Motion Graphics</span><span class="brief__v">Kinetic Typography בעברית, Supers, End Frames ו־Logo Animation.</span></li>
-        <li><span class="brief__k">Deliverables</span><span class="brief__v"><span dir="ltr">9:16, 4:5, 1:1, 16:9</span>. Cutdowns לפי המדיה, וגרסת Clean בלי כתוביות לפי דרישה.</span></li>
+        <li><span class="brief__k">פרסומות <span dir="ltr">100% AI</span></span><span class="brief__v"><span class="ln">מ־Brief ו־Storyboard לספוט גמור.</span><span class="ln">Character ו־Product Consistency לאורך כל השוטים.</span><span class="ln">Compositing, Color Grading ו־Sound Design.</span><span class="ln">בלי יום צילום.</span></span></li>
+        <li><span class="brief__k">Editing ו־Post</span><span class="brief__v"><span class="ln">Offline ו־Online מחומר גלם.</span><span class="ln">Selects, קצב ו־Color Grading.</span><span class="ln">ניקוי אודיו ו־Mix.</span><span class="ln">כתוביות מסונכרנות למילה.</span></span></li>
+        <li><span class="brief__k">Motion Graphics</span><span class="brief__v"><span class="ln">Kinetic Typography בעברית.</span><span class="ln">Supers ו־End Frames.</span><span class="ln">Logo Animation.</span></span></li>
+        <li><span class="brief__k">Deliverables</span><span class="brief__v"><span class="ln"><span dir="ltr">9:16, 4:5, 1:1, 16:9</span>.</span><span class="ln">Cutdowns לפי המדיה.</span><span class="ln">גרסת Clean בלי כתוביות, לפי דרישה.</span></span></li>
       </ul>
     </section>
 
@@ -68,10 +68,14 @@
     <section class="work" id="work" aria-labelledby="workTitle">
       <div class="work__head">
         <h2 class="h2" id="workTitle">עבודות</h2>
-        <p class="work__hint" id="workHint"><span aria-hidden="true">‹</span> החליקו לצדדים כדי לעבור בין הסרטונים <span aria-hidden="true">›</span></p>
+        <div class="views" id="views" role="group" aria-label="תצוגת העבודות">
+          <button type="button" class="filter is-on" data-view="grid" aria-pressed="true">רשת</button>
+          <button type="button" class="filter" data-view="reel" aria-pressed="false">קרוסלה</button>
+        </div>
+        <p class="work__hint" id="workHint" hidden><span aria-hidden="true">‹</span> החליקו לצדדים כדי לעבור בין הסרטונים <span aria-hidden="true">›</span></p>
       </div>
 
-      <div class="reel" id="reel" role="region" aria-roledescription="קרוסלה" aria-label="העבודות, להחלקה ימינה ושמאלה">
+      <div class="reel" id="reel" hidden role="region" aria-roledescription="קרוסלה" aria-label="העבודות, להחלקה ימינה ושמאלה">
         <ul class="reel__track" id="reelTrack"></ul>
         <button type="button" class="pbtn reel__arrow reel__arrow--prev" id="reelPrev" aria-label="העבודה הקודמת">
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -90,16 +94,16 @@
         </div>
       </div>
 
-      <ul class="grid" id="grid" hidden></ul>
+      <ul class="grid" id="grid"></ul>
       <p class="work__empty" id="workEmpty" hidden>אין עדיין עבודות מהסוג הזה בעמוד.</p>
     </section>
 
     <!-- A word about Dor -->
     <section class="me" id="me" aria-labelledby="meTitle">
       <h2 class="me__title" id="meTitle">קצת עליי</h2>
-      <p class="me__lead">אני דור, ואני מי שעומד מאחורי KYRO.</p>
-      <p class="me__text">כל פרויקט עובר דרכי, מהשיחה הראשונה ועד הקובץ האחרון. יש לכם כתובת אחת, מישהו שמכיר את ה־Brief שלכם ואכפת לו איך הוא ייראה על המסך.</p>
-      <p class="me__text">אני עובד עם סוכנויות, מותגים ויוצרים: פרסומת AI, רילס, סרט תדמית או סדרת תוכן. המטרה שלי היא שיהיה לכם בית לתוכן מקצועי, לכל מטרה.</p>
+      <p class="me__lead"><span class="ln">אני דור.</span><span class="ln">אני מי שעומד מאחורי KYRO.</span></p>
+      <p class="me__text"><span class="ln">כל פרויקט עובר דרכי, מהשיחה הראשונה ועד הקובץ האחרון.</span><span class="ln">יש לכם כתובת אחת.</span><span class="ln">מישהו שמכיר את ה־Brief שלכם, ואכפת לו איך הוא ייראה על המסך.</span></p>
+      <p class="me__text"><span class="ln">אני עובד עם סוכנויות, מותגים ויוצרים.</span><span class="ln">פרסומת AI, רילס, סרט תדמית או סדרת תוכן.</span><span class="ln">המטרה שלי: שיהיה לכם בית לתוכן מקצועי, לכל מטרה.</span></p>
     </section>
   </main>
 
@@ -107,7 +111,7 @@
   <footer class="close" id="contact">
     <img class="close__logo" src="img/kyro-logo.png" alt="KYRO, Creative Technology Studio" width="1200" height="400" loading="lazy">
     <p class="close__sig">כל פריים. בכוונה.</p>
-    <p class="close__line">יש Brief? שלחו, ונחזור עם הערכה.</p>
+    <p class="close__line"><span class="ln">יש Brief?</span><span class="ln">שלחו, ונחזור עם הערכה.</span></p>
     <ul class="close__links" id="contactLinks"></ul>
   </footer>
 
