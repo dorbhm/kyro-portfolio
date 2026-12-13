@@ -1,0 +1,54 @@
+{
+  "hero": [
+    {
+      "video": "media/_hero/eye.mp4",
+      "poster": "media/_hero/eye.jpg"
+    },
+    {
+      "video": "media/_hero/wide.mp4",
+      "poster": "media/_hero/wide.jpg"
+    },
+    {
+      "video": "media/_hero/light.mp4",
+      "poster": "media/_hero/light.jpg"
+    },
+    {
+      "video": "media/_hero/rise.mp4",
+      "poster": "media/_hero/rise.jpg"
+    },
+    {
+      "video": "media/_hero/laugh.mp4",
+      "poster": "media/_hero/laugh.jpg"
+    },
+    {
+      "video": "media/_hero/both.mp4",
+      "poster": "media/_hero/both.jpg"
+    }
+  ],
+  "making": [
+    {
+      "image": "media/_making/sheet.jpg",
+      "fit": "contain",
+      "title": "דף דמות",
+      "text": "אותה אישה מכל זווית, לפני שמופק שוט אחד."
+    },
+    {
+      "image": "media/_making/frame.jpg",
+      "title": "פריים פתיחה",
+      "text": "האור, העדשה והמבט נקבעים כאן."
+    },
+    {
+      "video": "media/_making/take.mp4",
+      "poster": "media/_making/take.jpg",
+      "title": "השוט",
+      "text": "שש שניות של תנועה, עד שהעור והמבט נכונים."
+    },
+    {
+      "video": "media/_making/final.mp4",
+      "poster": "media/_making/final.jpg",
+      "title": "הקאט",
+      "text": "עריכה, צבע, גרעין, עיצוב סאונד ומוזיקה מקורית."
+    }
+  ],
+  "contact": []
+}

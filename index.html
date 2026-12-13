@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KYRO · תיק עבודות</title>
+  <meta name="description" content="עריכה, מושן וסרטי AI, לצפייה במסך מלא ועם סאונד.">
+  <meta name="theme-color" content="#101112">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="KYRO · תיק עבודות">
+  <meta property="og:description" content="עריכה, מושן וסרטי AI, לצפייה במסך מלא ועם סאונד.">
+  <meta property="og:image" content="img/share.jpg">
+  <link rel="icon" href="img/favicon.png" type="image/png">
+  <link rel="preload" href="fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#work">דלגו לעבודות</a>
+
+  <div class="opener" id="opener" aria-hidden="true">
+    <img src="img/kyro-logo.png" alt="" width="1200" height="400">
+  </div>
+
+  <header class="bar" id="bar">
+    <nav class="bar__nav" aria-label="ניווט בעמוד">
+      <a href="#work">עבודות</a>
+      <a href="#services">מה עושים</a>
+    </nav>
+    <a class="bar__contact" href="#contact">קשר</a>
+  </header>
+
+  <main id="main">
+    <!-- 1. Hero: scrolling cuts between shots -->
+    <section class="hero" id="top" aria-label="פתיחה">
+      <div class="hero__stage">
+        <div class="hero__brand">
+          <img class="hero__logo" src="img/kyro-logo.png" alt="KYRO, Creative Technology Studio" width="1200" height="400">
+        </div>
+        <div class="hero__frame" id="heroFrame">
+          <div class="hero__shots" id="heroShots"></div>
+          <div class="hero__text">
+            <h1 class="hero__title" id="heroTitle">כל פריים.<br>בכוונה.</h1>
+            <p class="hero__sub" id="heroSub">סטודיו לעריכה, מושן וסרטי AI.</p>
+            <div class="hero__meta" id="heroMeta">
+              <span class="hero__cue" id="heroCue">גללו לחיתוך הבא</span>
+              <a class="tlink hero__skip" href="#work">ישר לעבודות</a>
+            </div>
+            <div class="segments" id="heroSegs" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Work -->
+    <section class="work" id="work" aria-labelledby="workTitle">
+      <div class="work__head">
+        <h2 class="h2" id="workTitle">עבודות</h2>
+        <div class="work__tools">
+          <div class="filters" id="filters" role="group" aria-label="סינון לפי סוג עבודה">
+            <button type="button" class="filter is-on" data-type="all" aria-pressed="true">הכול</button>
+            <button type="button" class="filter" data-type="ai" aria-pressed="false">סרטי AI</button>
+            <button type="button" class="filter" data-type="motion" aria-pressed="false">מושן</button>
+            <button type="button" class="filter" data-type="edit" aria-pressed="false">עריכה</button>
+          </div>
+          <div class="views" id="views" role="group" aria-label="תצוגת העבודות">
+            <button type="button" class="filter is-on" data-view="reel" aria-pressed="true">קרוסלה</button>
+            <button type="button" class="filter" data-view="grid" aria-pressed="false">רשת</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reel" id="reel" role="region" aria-roledescription="קרוסלה" aria-label="העבודות, להחלקה ימינה ושמאלה">
+        <ul class="reel__track" id="reelTrack"></ul>
+        <button type="button" class="pbtn reel__arrow reel__arrow--prev" id="reelPrev" aria-label="העבודה הקודמת">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+        <button type="button" class="pbtn reel__arrow reel__arrow--next" id="reelNext" aria-label="העבודה הבאה">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+        <div class="reel__cap" id="reelCap" aria-live="polite">
+          <p class="reel__title" id="reelTitle"></p>
+          <p class="reel__type" id="reelType"></p>
+          <p class="reel__did" id="reelDid"></p>
+          <div class="reel__foot">
+            <button type="button" class="tlink" id="reelOpen">צפייה במסך מלא, עם סאונד</button>
+            <span class="num reel__count" id="reelCount"></span>
+          </div>
+        </div>
+      </div>
+
+      <ul class="grid" id="grid" hidden></ul>
+      <p class="work__empty" id="workEmpty" hidden>אין עדיין עבודות מהסוג הזה בעמוד.</p>
+    </section>
+
+    <!-- 3. Services -->
+    <section class="services" id="services" aria-labelledby="servicesTitle">
+      <h2 class="visually-hidden" id="servicesTitle">מה עושים</h2>
+      <ul class="services__list">
+        <li class="service">
+          <button type="button" class="service__name" data-filter="edit">עריכה</button>
+          <p class="service__line">אתם שולחים חומר גלם. חוזר אליכם סרט עם סיפור וקצב.</p>
+          <p class="service__items">סינון טייקים וקצב, הסרת חזרות ושקטים, צבע, גרסאות לסושיאל</p>
+        </li>
+        <li class="service">
+          <button type="button" class="service__name" data-filter="motion">מושן</button>
+          <p class="service__line">כל תנועה מסבירה משהו או מובילה את המבט.</p>
+          <p class="service__items">טיפוגרפיה בתנועה, כתוביות מסונכרנות, גרפיקה מסבירה, הנפשת אלמנטים מותגיים</p>
+        </li>
+        <li class="service">
+          <button type="button" class="service__name" data-filter="ai">סרטי AI</button>
+          <p class="service__line">פרסומת או סרט מותג, מהקונספט ועד הפוסט והסאונד.</p>
+          <p class="service__items">פרסומות, סרטי מוצר ומותג, דמויות וקליפים</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 4. Behind one film -->
+    <section class="making" id="making" aria-labelledby="makingTitle">
+      <div class="making__stage">
+        <div class="making__head">
+          <h2 class="h2" id="makingTitle">מאחורי סרט אחד</h2>
+          <p class="making__film">"השורה הראשונה", סרט AI. קונספט של KYRO.</p>
+        </div>
+        <div class="making__frame" id="makingFrame"></div>
+        <div class="making__caps">
+          <ol class="making__steps" id="makingSteps"></ol>
+          <div class="segments" id="makingSegs" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Working with an agency -->
+    <section class="agency" id="agency" aria-labelledby="agencyTitle">
+      <h2 class="h2" id="agencyTitle">עבודה מול סוכנות</h2>
+      <ol class="agency__steps">
+        <li><span class="agency__k">בריף</span><span class="agency__v">מה הסרט צריך לעשות, למי, ובאילו פורמטים.</span></li>
+        <li><span class="agency__k">קונספט ושוטבורד</span><span class="agency__v">הסרט על הנייר, לפני שמופק פריים אחד.</span></li>
+        <li><span class="agency__k">הפקה</span><span class="agency__v">עריכה מחומר גלם, מושן, או הפקת AI מלאה.</span></li>
+        <li><span class="agency__k">פוסט וסאונד</span><span class="agency__v">צבע, כתוביות, עיצוב סאונד ומוזיקה.</span></li>
+        <li><span class="agency__k">גרסאות לפורמטים</span><span class="agency__v">לפי מה שהבריף מבקש.</span></li>
+      </ol>
+      <ul class="agency__facts">
+        <li>לוגו ונכסי מותג נכנסים כמו שסופקו.</li>
+        <li>טקסט על המסך נכתב בפוסט, לא נוצר ב־AI.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- 6. Close -->
+  <footer class="close" id="contact">
+    <img class="close__logo" src="img/kyro-logo.png" alt="KYRO, Creative Technology Studio" width="1200" height="400" loading="lazy">
+    <p class="close__line">נדבר על הפרויקט הבא שלכם.</p>
+    <ul class="close__links" id="contactLinks"></ul>
+  </footer>
+
+  <!-- Player -->
+  <div class="player" id="player" role="dialog" aria-modal="true" aria-label="נגן העבודות" hidden>
+    <div class="player__track" id="playerTrack" tabindex="-1"></div>
+    <div class="player__top">
+      <button type="button" class="pbtn" id="playerClose" aria-label="סגירת הנגן">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+      <span class="player__count num" id="playerCount" aria-live="polite"></span>
+      <button type="button" class="pbtn" id="playerSound" aria-pressed="true" aria-label="השתקת סאונד">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path class="snd-on" d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.6 7.6 0 010 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path class="snd-off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="player__nav">
+      <button type="button" class="pbtn" id="playerPrev" aria-label="העבודה הקודמת">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+      <button type="button" class="pbtn" id="playerNext" aria-label="העבודה הבאה">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">העמוד צריך JavaScript כדי להציג את העבודות.</p></noscript>
+
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/SplitText.min.js" defer></script>
+  <script src="vendor/Flip.min.js" defer></script>
+  <script src="vendor/lenis.min.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
