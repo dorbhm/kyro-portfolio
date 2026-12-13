@@ -8,13 +8,13 @@
   const html = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const TYPE = { ai: "סרט AI", motion: "מושן", edit: "עריכה", design: "עיצוב" };
+  const TYPE = { ai: "\u2066100% AI\u2069", motion: "עריכה", edit: "עריכה" };   // one line under each work
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad = (n) => String(n).padStart(2, "0");
   const clock = (sec) => { const s = Math.round(sec); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
   const play = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
   const showWhenPlaying = (v) => v.addEventListener("playing", () => v.classList.add("is-playing"));
-  const labelOf = (w) => [TYPE[w.type], w.concept ? "קונספט של KYRO" : w.own ? "הפקה עצמית" : ""].filter(Boolean).join(", ");
+  const labelOf = (w) => TYPE[w.type] || "";
   const unload = (v) => { if (v.getAttribute("src")) { v.pause(); v.removeAttribute("src"); v.load(); v.classList.remove("is-playing"); } };
 
   gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
@@ -180,7 +180,7 @@
       c.li.classList.add("is-active");
       const list = shown();
       elTitle.textContent = c.work.title;
-      elType.textContent = [labelOf(c.work), c.work.duration ? clock(c.work.duration) : ""].filter(Boolean).join(", ");
+      elType.textContent = labelOf(c.work);
       elDid.textContent = c.work.did || "";
       elCount.textContent = `${list.indexOf(c) + 1} / ${list.length}`;
       clearTimeout(settle);
@@ -469,7 +469,7 @@
 
   /* ---------- services ---------- */
   function initServices(work) {
-    $$(".service__name").forEach((b) => b.addEventListener("click", () => { work.setFilter(b.dataset.filter); scrollToEl($("#work")); }));
+    $$(".service__name").forEach((b) => b.addEventListener("click", () => scrollToEl($("#work"))));
     if (reduced) { $$(".service").forEach((li) => li.classList.add("is-current")); return; }
     $$(".service").forEach((li) => ScrollTrigger.create({ trigger: li, start: "top 64%", end: "bottom 36%",
       toggleClass: { targets: li, className: "is-current" } }));
