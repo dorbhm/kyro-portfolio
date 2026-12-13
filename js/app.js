@@ -297,6 +297,7 @@
     }
 
     track.addEventListener("scroll", schedule, { passive: true });
+    track.addEventListener("pointerdown", () => { const h = $("#workHint"); if (h) h.classList.add("is-done"); }, { once: true });
     addEventListener("resize", schedule);
     new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; onScreen ? playActive() : cards[active] && cards[active].video && cards[active].video.pause(); },
       { threshold: 0.25 }).observe(root);
@@ -423,7 +424,12 @@
       gsap.set("#workTitle", { yPercent: 60, opacity: 0 });
       ScrollTrigger.create({ trigger: "#work", start: "top 70%", once: true, onEnter: () => {
         gsap.to("#workTitle", { yPercent: 0, opacity: 1, duration: 0.8, ease: "power4.out" });
-        gsap.to("#reelTrack", { opacity: 1, scale: 1, rotateX: 0, duration: 1.1, ease: "expo.out", delay: 0.1, clearProps: "transform" });
+        gsap.to("#reelTrack", { opacity: 1, scale: 1, rotateX: 0, duration: 1.1, ease: "expo.out", delay: 0.1, clearProps: "transform",
+          onComplete: () => { const t = $("#reelTrack"); if (Math.abs(t.scrollLeft) > 4) return;
+            t.classList.add("is-dragging"); const o = { x: 0 };
+            gsap.timeline({ onComplete: () => t.classList.remove("is-dragging") })
+              .to(o, { x: -90, duration: 0.5, ease: "power2.out", onUpdate: () => { t.scrollLeft = o.x; } })
+              .to(o, { x: 0, duration: 0.6, ease: "power2.inOut", onUpdate: () => { t.scrollLeft = o.x; } }, "+=0.15"); } });
       } });
     }
 
@@ -445,7 +451,7 @@
     video.loop = true; video.playsInline = true; video.preload = "auto"; video.setAttribute("playsinline", "");
     showWhenPlaying(video);
     const warm = document.createElement("video"); warm.muted = true; warm.preload = "auto";   // buffers the next film
-    let list = [], slides = [], active = -1, open = false, muted = false, origin = null, raf = 0, io = null, startAt = 0;
+    let list = [], slides = [], active = -1, open = false, muted = false, origin = null, raf = 0, io = null, startAt = 0, hintSeen = false;
 
     function setMuted(m) {
       muted = m; video.muted = m;
@@ -527,6 +533,9 @@
       if (!reduced && fromEl) gsap.fromTo(player, { clipPath: rectInset(fromEl) },
         { clipPath: "inset(0px 0px 0px 0px)", duration: 0.55, ease: "power3.inOut", clearProps: "clipPath" });
       btnClose.focus({ preventScroll: true });
+      const hint = $("#playerHint");
+      if (hint && list.length > 1 && !hintSeen) { hint.classList.add("is-on"); setTimeout(() => hint.classList.remove("is-on"), 3600);
+        track.addEventListener("scroll", () => { hintSeen = true; hint.classList.remove("is-on"); }, { once: true, passive: true }); }
       raf = requestAnimationFrame(tick);
     }
     function close(fromHistory) {

@@ -291,3 +291,16 @@ html{overflow-x:clip}
 
 
 .opener__gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* ---------- guidance: how to move between the films ---------- */
+.work__hint{margin-block-start:10px;font-size:.9375rem;color:var(--stone);transition:opacity .4s}
+.work__hint span{display:inline-block;color:var(--orange);font-size:1.2em;animation:hintNudge 1.6s ease-in-out infinite}
+.work__hint span:last-child{animation-direction:reverse}
+.work__hint.is-done span{animation:none}
+@keyframes hintNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+.player__hint{position:absolute;inset-inline:0;inset-block-end:calc(132px + env(safe-area-inset-bottom));margin:0;text-align:center;font-size:.9375rem;
+  pointer-events:none;opacity:0;transition:opacity .45s;text-shadow:0 1px 10px rgba(16,17,18,.9)}
+.player__hint.is-on{opacity:1}
+.player__hint span{display:block;font-size:1.3em;animation:hintUp 1.2s ease-in-out infinite}
+@keyframes hintUp{0%,100%{transform:translateY(3px)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){ .work__hint span,.player__hint span{animation:none} }
