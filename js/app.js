@@ -17,6 +17,8 @@
   const labelOf = (w) => TYPE[w.type] || "";
   const unload = (v) => { if (v.getAttribute("src")) { v.pause(); v.removeAttribute("src"); v.load(); v.classList.remove("is-playing"); } };
 
+  let soundOK = false;
+  ["pointerdown", "keydown", "touchend"].forEach((ev) => addEventListener(ev, () => { soundOK = true; }, { once: true, passive: true }));
   gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
   ScrollTrigger.config({ ignoreMobileResize: true });
 
@@ -84,36 +86,63 @@
     return { setLive, st };
   }
 
-  /* ---------- hero ---------- */
+  /* ---------- hero: the shots cut by themselves, like a showreel ---------- */
   function initHero(shotsData) {
     const hero = $("#top");
-    hero.style.setProperty("--shots", reduced ? 0 : shotsData.length);
-    if (reduced) $("#heroCue").textContent = "גללו לעבודות";
+    hero.style.setProperty("--shots", 0);
     const shots = buildShots($("#heroShots"), shotsData);
     const mark = buildSegments($("#heroSegs"), shotsData.length);
-    const seq = cutSequence({ section: hero, shots, onCut: mark });
-    const warm = () => shots.slice(1).forEach((s) => { if (s.video) s.video.preload = "auto"; });
-    return { start() { hero.dataset.ready = "1"; if (!reduced) seq.setLive(true); setTimeout(warm, 1200); } };
+    let cur = 0, timer = 0, live = false, visible = true;
+    mark(0);
+    const go = (i) => {
+      const a = shots[cur], b = shots[i];
+      a.wrap.classList.remove("is-on"); if (a.video) a.video.pause();
+      b.wrap.classList.add("is-on");
+      if (b.video) { try { b.video.currentTime = 0; } catch (e) {} play(b.video); }
+      cur = i; mark(cur);
+    };
+    const run = () => {
+      clearInterval(timer);
+      const v = shots[cur].video;
+      if (!live || !visible || reduced) { if (v) v.pause(); return; }
+      if (v) play(v);
+      timer = setInterval(() => go((cur + 1) % shots.length), 2100);
+    };
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting; run(); }, { threshold: 0.2 }).observe(hero);
+    document.addEventListener("visibilitychange", () => { visible = !document.hidden; run(); });
+    return { start() { live = true; shots.forEach((s) => { if (s.video) s.video.preload = "auto"; }); run(); } };
   }
 
-  function opening(startHero) {
-    const opener = $("#opener");
+  /* ---------- opening: logo, a burst of frames from the work, then the title lands ---------- */
+  function opening(startHero, works) {
+    const opener = $("#opener"), logo = $(".opener__logo", opener), reel = $("#openerReel");
     if (reduced) { html.classList.add("no-opener"); startHero(); return; }
-    // logo -> cut to a held frame with the first line -> the second line lands and the film starts moving
-    const split = SplitText.create("#heroTitle", { type: "lines", linesClass: "line", mask: "lines" });
+    const frames = works.slice(0, 12).map((w) => { const i = new Image(); i.src = w.poster_sm || w.poster; i.alt = ""; reel.appendChild(i); return i; });
+    const split = SplitText.create("#heroTitle", { type: "lines,words", linesClass: "line", mask: "lines" });
     const rest = ["#heroSub", "#heroMeta", "#heroSegs"];
-    gsap.set(split.lines[1], { yPercent: 108 });
-    gsap.set(rest, { opacity: 0 });
+    gsap.set(split.words, { yPercent: 115 });
+    gsap.set(rest, { opacity: 0, y: 14 });
+    gsap.set("#heroFrame", { clipPath: "inset(46% 12% 46% 12%)" });
+    gsap.set(".hero__logo", { opacity: 0 });
     const tl = gsap.timeline();
     // the opening must never hold the page hostage (a throttled or background tab stalls animation frames)
-    setTimeout(() => { if (tl.progress() < 1) tl.progress(1); }, 4200);
-    tl.to($("img", opener), { opacity: 1, duration: 0.55, ease: "power2.out" })
-      .to({}, { duration: 0.5 })
-      .add(() => { opener.style.display = "none"; })                         // a cut, not a fade
-      .to({}, { duration: 0.7 })                                             // hold on the still frame
-      .add(startHero)                                                        // release
-      .to(split.lines[1], { yPercent: 0, duration: 0.8, ease: "power4.out" }, "<")
-      .to(rest, { opacity: 1, duration: 0.6, ease: "power1.out" }, "-=0.35");
+    setTimeout(() => { if (tl.progress() < 1) tl.progress(1); }, 6000);
+    tl.fromTo(logo, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" })
+      .to(logo, { opacity: 0, duration: 0.12 }, "+=0.35");
+    // burst: every frame gets its beat, and the beats get shorter
+    let t = tl.duration();
+    frames.forEach((img, i) => {
+      const hold = Math.max(0.055, 0.17 - i * 0.012);
+      tl.set(img, { visibility: "visible", scale: 1.06 }, t)
+        .to(img, { scale: 1, duration: hold, ease: "none" }, t)
+        .set(img, { visibility: "hidden" }, t + hold);
+      t += hold;
+    });
+    tl.add(() => { opener.style.display = "none"; startHero(); }, t)             // cut to the hero
+      .to("#heroFrame", { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "expo.out" }, t)
+      .to(".hero__logo", { opacity: 1, duration: 0.5, ease: "power1.out" }, t + 0.15)
+      .to(split.words, { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "power4.out" }, t + 0.25)
+      .to(rest, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power2.out" }, t + 0.75);
   }
 
   /* ---------- top bar and page timecode ---------- */
@@ -191,7 +220,10 @@
       cards.forEach((x, i) => { if (x.video && Math.abs(i - active) > 1) unload(x.video); });
       if (!c || !c.video || paused || reduced || !onScreen) return;
       if (!c.video.getAttribute("src")) c.video.src = c.work.full;
-      play(c.video);
+      // sound is on by default; browsers only allow it after the visitor's first touch, so until then it plays silent
+      c.video.muted = !soundOK;
+      const p = c.video.play();
+      if (p && p.catch) p.catch(() => { c.video.muted = true; play(c.video); });
     }
 
     track.addEventListener("scroll", schedule, { passive: true });
@@ -316,6 +348,14 @@
     $$("#filters .filter").forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.type)));
     $$("#views .filter").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
     requestAnimationFrame(() => reel.refresh());
+    if (!reduced) {
+      gsap.set("#reelTrack", { opacity: 0, scale: 0.9, rotateX: 8, transformPerspective: 900 });
+      gsap.set("#workTitle", { yPercent: 60, opacity: 0 });
+      ScrollTrigger.create({ trigger: "#work", start: "top 70%", once: true, onEnter: () => {
+        gsap.to("#workTitle", { yPercent: 0, opacity: 1, duration: 0.8, ease: "power4.out" });
+        gsap.to("#reelTrack", { opacity: 1, scale: 1, rotateX: 0, duration: 1.1, ease: "expo.out", delay: 0.1, clearProps: "transform" });
+      } });
+    }
 
     return {
       setFilter,
@@ -478,6 +518,7 @@
   /* ---------- behind one film ---------- */
   function initMaking(steps) {
     const section = $("#making"), list = $("#makingSteps");
+    if (!section) return;
     if (!steps || !steps.length) { section.hidden = true; return; }
     list.innerHTML = steps.map((s, i) => `<li${i === 0 ? ' class="is-on"' : ""}><b>${esc(s.title)}.</b> ${esc(s.text)}</li>`).join("");
     const items = $$("li", list);
@@ -510,7 +551,8 @@
     initBar();
 
     await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 900))]);
-    opening(hero.start);
+    await Promise.race([Promise.all(works.slice(0, 12).map((w) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = w.poster_sm || w.poster; }))), new Promise((r) => setTimeout(r, 1500))]);
+    opening(hero.start, works);
     ScrollTrigger.refresh();
 
     const m = /^#w=(.+)$/.exec(location.hash);
