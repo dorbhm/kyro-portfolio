@@ -113,36 +113,106 @@
     return { start() { live = true; shots.forEach((s) => { if (s.video) s.video.preload = "auto"; }); run(); } };
   }
 
-  /* ---------- opening: logo, a burst of frames from the work, then the title lands ---------- */
+  /* ---------- opening: logo, a flight through the work in 3D (or a burst of frames), then the title lands ---------- */
+  // WebGL only where it will run well; everyone else gets the 2D burst
+  const can3D = () => {
+    if (reduced || (navigator.connection && navigator.connection.saveData)) return false;
+    if ((navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 4) return false;
+    try { const t = document.createElement("canvas"); return !!(t.getContext("webgl2") || t.getContext("webgl")); } catch (e) { return false; }
+  };
+  async function buildFlight(opener, urls) {
+    const T = await import(new URL("vendor/three.kyro.min.js", document.baseURI).href);
+    const canvas = document.createElement("canvas");
+    canvas.className = "opener__gl";
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.setSize(innerWidth, innerHeight, false);
+    renderer.setClearColor(0x101112, 1);
+    const scene = new T.Scene();
+    scene.fog = new T.Fog(0x101112, 5, 24);
+    const camera = new T.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 80);
+    const loader = new T.TextureLoader();
+    const textures = await Promise.all(urls.map((u) => new Promise((res) => loader.load(u, (t) => { t.colorSpace = T.SRGBColorSpace; res(t); }, undefined, () => res(null)))));
+    const geo = new T.PlaneGeometry(1.8, 3.2);
+    const group = new T.Group();
+    const STEP = 2.3, planes = [];
+    textures.forEach((tex, i) => {
+      if (!tex) return;
+      const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex }));
+      const ang = i * 1.05 + 0.4, r = 2.35;
+      m.position.set(Math.cos(ang) * r, Math.sin(ang) * r * 0.8, -5 - i * STEP);
+      m.rotation.set(Math.sin(ang) * 0.18, -Math.cos(ang) * 0.42, (i % 2 ? 1 : -1) * 0.05);
+      group.add(m); planes.push(m);
+    });
+    scene.add(group);
+    const end = -5 - textures.length * STEP + 1.5;
+    const state = { z: 2, roll: 0.22, spin: 0 };
+    const render = () => {
+      camera.position.z = state.z; camera.rotation.z = state.roll;
+      group.rotation.z = state.spin;
+      renderer.render(scene, camera);
+    };
+    render();
+    return {
+      canvas, state, end, render,
+      dispose() { planes.forEach((m) => { m.material.map.dispose(); m.material.dispose(); }); geo.dispose(); renderer.dispose(); canvas.remove(); },
+    };
+  }
+
   function opening(startHero, works) {
     const opener = $("#opener"), logo = $(".opener__logo", opener), reel = $("#openerReel");
     if (reduced) { html.classList.add("no-opener"); startHero(); return; }
-    const frames = works.slice(0, 12).map((w) => { const i = new Image(); i.src = w.poster_sm || w.poster; i.alt = ""; reel.appendChild(i); return i; });
+    const urls = works.slice(0, 12).map((w) => w.poster_sm || w.poster);
     const split = SplitText.create("#heroTitle", { type: "lines,words", linesClass: "line", mask: "lines" });
     const rest = ["#heroSub", "#heroMeta", "#heroSegs"];
     gsap.set(split.words, { yPercent: 115 });
     gsap.set(rest, { opacity: 0, y: 14 });
     gsap.set("#heroFrame", { clipPath: "inset(46% 12% 46% 12%)" });
     gsap.set(".hero__logo", { opacity: 0 });
-    const tl = gsap.timeline();
+
+    let landed = false, flight = null, decided = false;
+    const land = () => {                                                       // cut to the hero, then the title
+      if (landed) return; landed = true;
+      opener.style.display = "none";
+      if (flight) { gsap.ticker.remove(flight.render); flight.dispose(); }
+      startHero();
+      gsap.timeline()
+        .to("#heroFrame", { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "expo.out" }, 0)
+        .to(".hero__logo", { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.15)
+        .to(split.words, { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "power4.out" }, 0.25)
+        .to(rest, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power2.out" }, 0.75);
+    };
     // the opening must never hold the page hostage (a throttled or background tab stalls animation frames)
-    setTimeout(() => { if (tl.progress() < 1) tl.progress(1); }, 6000);
-    tl.fromTo(logo, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" })
-      .to(logo, { opacity: 0, duration: 0.12 }, "+=0.35");
-    // burst: every frame gets its beat, and the beats get shorter
-    let t = tl.duration();
-    frames.forEach((img, i) => {
-      const hold = Math.max(0.055, 0.17 - i * 0.012);
-      tl.set(img, { visibility: "visible", scale: 1.06 }, t)
-        .to(img, { scale: 1, duration: hold, ease: "none" }, t)
-        .set(img, { visibility: "hidden" }, t + hold);
-      t += hold;
-    });
-    tl.add(() => { opener.style.display = "none"; startHero(); }, t)             // cut to the hero
-      .to("#heroFrame", { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "expo.out" }, t)
-      .to(".hero__logo", { opacity: 1, duration: 0.5, ease: "power1.out" }, t + 0.15)
-      .to(split.words, { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "power4.out" }, t + 0.25)
-      .to(rest, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power2.out" }, t + 0.75);
+    setTimeout(() => { if (!landed) { land(); gsap.globalTimeline.getChildren().forEach((t) => t.progress && t.progress(1)); } }, 7000);
+
+    const burst = () => {                                                      // 2D: every frame gets a beat, and the beats get shorter
+      const frames = urls.map((u) => { const i = new Image(); i.src = u; i.alt = ""; reel.appendChild(i); return i; });
+      const tl = gsap.timeline({ onComplete: land });
+      let t = 0;
+      frames.forEach((img, i) => {
+        const hold = Math.max(0.055, 0.17 - i * 0.012);
+        tl.set(img, { visibility: "visible", scale: 1.06 }, t).to(img, { scale: 1, duration: hold, ease: "none" }, t).set(img, { visibility: "hidden" }, t + hold);
+        t += hold;
+      });
+    };
+    const fly = () => {                                                        // 3D: the camera flies through the work
+      opener.insertBefore(flight.canvas, logo);
+      gsap.ticker.add(flight.render);
+      gsap.timeline({ onComplete: land })
+        .fromTo(flight.canvas, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "none" }, 0)
+        .to(flight.state, { z: flight.end, duration: 2.5, ease: "power2.inOut" }, 0)
+        .to(flight.state, { roll: 0, duration: 2.5, ease: "power2.out" }, 0)
+        .to(flight.state, { spin: -0.55, duration: 2.5, ease: "power1.inOut" }, 0)
+        .to(flight.canvas, { opacity: 0, duration: 0.18, ease: "none" }, 2.32);
+    };
+
+    const ready = can3D()
+      ? Promise.race([buildFlight(opener, urls).then((f) => { if (decided) f.dispose(); else flight = f; }), new Promise((r) => setTimeout(r, 2200))]).catch(() => {})
+      : Promise.resolve();
+    gsap.timeline()
+      .fromTo(logo, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" })
+      .to(logo, { opacity: 0, duration: 0.12 }, "+=0.35")
+      .add(() => { ready.then(() => { decided = true; if (landed) return; flight ? fly() : burst(); }); });
   }
 
   /* ---------- top bar and page timecode ---------- */

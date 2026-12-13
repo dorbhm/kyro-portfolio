@@ -289,3 +289,5 @@ html.no-opener .opener{display:none}
 html{overflow-x:clip}
 .work,.brief{overflow-x:clip}
 
+
+.opener__gl{position:absolute;inset:0;width:100%;height:100%;display:block}
