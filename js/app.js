@@ -167,7 +167,7 @@
     const rest = ["#heroSub", "#heroMeta", "#heroSegs"];
     gsap.set(split.words, { yPercent: 115 });
     gsap.set(rest, { opacity: 0, y: 14 });
-    gsap.set("#heroFrame", { clipPath: "inset(46% 12% 46% 12%)" });
+    gsap.set("#heroShots", { clipPath: "inset(46% 12% 46% 12%)" });
     gsap.set(".hero__logo", { opacity: 0 });
 
     let landed = false, flight = null, decided = false;
@@ -177,7 +177,7 @@
       if (flight) { gsap.ticker.remove(flight.render); flight.dispose(); }
       startHero();
       gsap.timeline()
-        .to("#heroFrame", { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "expo.out" }, 0)
+        .to("#heroShots", { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "expo.out" }, 0.35)
         .to(".hero__logo", { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.15)
         .to(split.words, { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "power4.out" }, 0.25)
         .to(rest, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power2.out" }, 0.75);
@@ -614,6 +614,7 @@
   }
 
   /* ---------- boot ---------- */
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   async function boot() {
     const getJson = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
     const [site, data] = await Promise.all([getJson("data/site.json"), getJson("data/works.json")]);
@@ -631,6 +632,7 @@
 
     await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 900))]);
     await Promise.race([Promise.all(works.slice(0, 12).map((w) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = w.poster_sm || w.poster; }))), new Promise((r) => setTimeout(r, 1500))]);
+    if (!/^#w=/.test(location.hash)) scrollTo(0, 0);
     opening(hero.start, works);
     ScrollTrigger.refresh();
 

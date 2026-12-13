@@ -304,3 +304,23 @@ html{overflow-x:clip}
 .player__hint span{display:block;font-size:1.3em;animation:hintUp 1.2s ease-in-out infinite}
 @keyframes hintUp{0%,100%{transform:translateY(3px)}50%{transform:translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){ .work__hint span,.player__hint span{animation:none} }
+
+/* ---------- home: the message first, the picture under it ---------- */
+.hero__title{font-size:clamp(2.6rem,12.5vw,7rem);line-height:1.02}
+.hero__sub{max-width:34ch}
+.close__sig{margin-block-start:10px;font-size:1.0625rem;color:var(--stone)}
+.close__line{margin-block-start:18px}
+@media (max-width:999px){
+  .hero__frame{display:flex;flex-direction:column;overflow:visible;background:none}
+  .hero__text{position:static;order:1;background:none;padding:10px 0 18px}
+  .hero__shots{position:relative;inset:auto;order:2;flex:1 1 0;min-height:0;overflow:hidden;background:var(--charcoal);border-radius:14px}
+  .hero__logo{width:min(64vw,300px)}
+  .hero__segs-wrap{order:3}
+}
+
+/* ---------- about Dor ---------- */
+.me{padding:72px var(--gutter) 88px;max-width:var(--maxw);margin-inline:auto;border-block-start:1px solid rgba(244,243,239,.14)}
+.me__title{font-size:1rem;font-weight:500;color:var(--stone)}
+.me__lead{margin-block-start:10px;font-size:clamp(1.75rem,7vw,3.25rem);line-height:1.15;font-weight:700;max-width:20ch}
+.me__text{margin-block-start:16px;font-size:1.125rem;line-height:1.6;max-width:46ch}
+@media (min-width:1000px){ .me{padding-block:120px} .me__text{font-size:1.3125rem} }
